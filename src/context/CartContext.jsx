@@ -5,7 +5,6 @@ const CartContext = createContext();
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
 
-  // Añadir producto al carrito
   const addToCart = (product) => {
     setCartItems((prevItems) => {
       const itemExists = prevItems.find((item) => item.id === product.id);
@@ -18,26 +17,18 @@ export const CartProvider = ({ children }) => {
     });
   };
 
-  // Quitar o reducir cantidad
   const removeFromCart = (productId) => {
-    setCartItems((prevItems) =>
-      prevItems.filter((item) => item.id !== productId)
-    );
+    setCartItems((prevItems) => prevItems.filter((item) => item.id !== productId));
   };
 
-  // Calcular el total
   const getTotalPrice = () => {
     return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   };
 
   const updateQuantity = (id, newQuantity) => {
     setCartItems((prevItems) => {
-      if (newQuantity <= 0) {
-        return prevItems.filter((item) => item.id !== id);
-      }
-      return prevItems.map((item) =>
-        item.id === id ? { ...item, quantity: newQuantity } : item
-      );
+      if (newQuantity <= 0) return prevItems.filter((item) => item.id !== id);
+      return prevItems.map((item) => (item.id === id ? { ...item, quantity: newQuantity } : item));
     });
   };
 
@@ -45,11 +36,23 @@ export const CartProvider = ({ children }) => {
     return cartItems.reduce((total, item) => total + item.quantity, 0);
   };
 
+  // We define the helper here so it's included in the Provider's value
+  const getItemCount = () => cartItems.length;
+
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, getTotalPrice, getTotalItems }}>
+    <CartContext.Provider 
+      value={{ cartItems, addToCart, removeFromCart, updateQuantity, getTotalPrice, getTotalItems, getItemCount }}
+    >
       {children}
     </CartContext.Provider>
   );
-};
+}; // <--- CLOSED the CartProvider here.
 
-export const useCart = () => useContext(CartContext);
+// NOW we can export the hook at the top level
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart must be used within a CartProvider");
+  }
+  return context;
+};
